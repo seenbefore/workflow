@@ -1,6 +1,6 @@
 # 个人 LLM 软件开发流水线 — 设计说明
 
-**状态：** 草案（待人工确认后进入实现计划）  
+**状态：** 母版 MVP 已实现 — 见 `docs/superpowers/plans/2026-03-28-llm-dev-pipeline.md`  
 **日期：** 2026-03-28  
 **范围：** MVP = 母版 Markdown + 提示词包 + Cursor 规则；阶段 3 CLI 后置  
 
