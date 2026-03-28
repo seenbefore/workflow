@@ -1,0 +1,30 @@
+---
+description: 个人 devflow 流水线 — 先读任务信封再改子仓代码；外联须脱敏
+alwaysApply: true
+---
+
+# Devflow 流水线门禁
+
+## 路径约定
+
+- 任务指针：`devflow/tasks/_current.txt`（单行，相对 `devflow/`，如 `tasks/2026-03-28-my-task/`）
+- 当前任务目录：`devflow/tasks/.../` 下 `00-envelope.md` 等为事实来源
+
+## 修改业务代码前（usercenter / fed-beijing-pc / docs）
+
+1. 读取 `tasks/_current.txt` 解析任务目录；打开对应 `00-envelope.md`。
+2. 检查 `00-envelope.md` 中 `___FILL___` 是否仍留在 **必填段**（task_title、source_wecom、acceptance_one_liner、scope_in、scope_out、仓库表、sensitivity）。若有残留：先引导用户补齐，再改代码。
+3. 若 `.mdc` 无法可靠解析占位符，则 **口头强提醒** 用户完成 `00-envelope.md` 文末 **「信封 30 秒自检」** 勾选，不要假装已自动验证。
+
+## 外联 LLM
+
+- 组装外联内容时只使用 `devflow/prompts/` 模板 + 已脱敏文本；遵守 `devflow/policy/redaction.md`。
+- **禁止**从子仓读取代码块写入外联提示。
+
+## 提交 / MR 前
+
+- 提醒检查 `30-verify.md` 是否覆盖 `20-plan` 所选轨道的最小项，并附有证据摘要。
+
+## Superpowers
+
+- 若用户显式运行 brainstorming / writing-plans：服从用户指令，但计划摘要应回写或链接到当前任务目录，避免仅存在于对话线程。

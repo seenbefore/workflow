@@ -1,0 +1,13 @@
+---
+description: 指向工作区根 devflow 任务指针（单仓打开 Cursor 时使用）
+alwaysApply: true
+---
+
+# Devflow 指针
+
+本仓库与 `devflow` 为兄弟目录。开始改本仓库代码前：
+
+1. 读取 `../devflow/tasks/_current.txt` 获取当前任务相对路径（相对于 `devflow/`）。
+2. 打开 `../devflow/<该路径>/00-envelope.md` 并遵守其中约束。
+
+任务文件不跟随本 Git 仓库分支；以信封内「仓库与分支」表为准。
