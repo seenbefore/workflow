@@ -10,6 +10,8 @@
 
 **Spec 依据:** `docs/superpowers/specs/2026-03-28-llm-dev-pipeline-design.md`
 
+**前提:** 本仓库已为 Git 仓库（若从零目录开始，先执行 `git init` 再跟做各任务的 `git commit`）。
+
 ---
 
 ## 文件结构总览（本仓库内将创建/修改）
@@ -32,6 +34,7 @@
 | `examples/sample-task/_current.example.txt` | `_current.txt` 单行示例 |
 | `examples/sample-task/2026-03-28-example-task/` | 示例任务目录（各文件可从模板复制） |
 | `README.md` | 母版用途、首次安装、多根工作区、同步策略 |
+| `packaging/devflow/README.md` | 现场 `devflow/README.md` 的来源（脚本 `Copy-Item`，不用 robocopy 进 `templates/`） |
 
 ---
 
@@ -39,7 +42,7 @@
 
 **Files:**
 - Create: `templates/task/`（空目录占位：放一个 `.gitkeep` 或跳过，下一任务直接写文件）
-- Create: `policy/`, `prompts/`, `templates/cursor/`, `examples/sample-task/2026-03-28-example-task/`, `scripts/`
+- Create: `policy/`, `prompts/`, `templates/cursor/`, `packaging/devflow/`, `examples/sample-task/2026-03-28-example-task/`, `scripts/`
 
 - [ ] **Step 1:** 在仓库根下创建上述目录（无文件也可先建文件夹）。
 
@@ -102,7 +105,7 @@ ___FILL___
 
 ## 仓库与分支
 
-（与键 `repos_branches` 同一张表；涉及几个仓库填几行。）
+（与键 `repos_branches` 同一张表；**涉及几个仓库填几行**，可删除示例行或新增行，如含 `docs` 子仓。）
 
 | 仓库 | 分支 |
 |------|------|
@@ -124,6 +127,18 @@ ___FILL___
 ## 阻塞问题列表
 
 - ___FILL___ 或 无
+
+---
+
+## 信封 30 秒自检（人工 / 规则降级时用）
+
+外联前与开工前快速过一遍（**不等于** `policy/redaction.md` 的外联清单，二者都该做）：
+
+- [ ] `task_title` 已填且与企微口径一致（语义级）
+- [ ] `acceptance_one_liner` 可验证、非空话
+- [ ] `scope_in` / `scope_out` 已填（Out 可写「无」）
+- [ ] `仓库与分支` 表与当前检出分支一致（可增删行，**不必**两行都填）
+- [ ] `sensitivity` 已选；若含敏感域，外联已按 `policy/redaction.md` 脱敏
 
 ---
 
@@ -357,9 +372,9 @@ ___FILL___ 或 无
 - Create: `prompts/external-llm-edge-cases.md`
 - Create: `prompts/external-llm-wecom-reply.md`
 
-- [ ] **Step 1:** 三个文件均采用 **Context / Constraints / Task** 结构；**Constraints** 中明确写：不要代码、不要实现、不要索要文件内容。
+- [ ] **Step 1:** 三个文件均采用 **Context / Constraints / Task** 结构；**Constraints** 中明确写：不要代码、不要实现、不要索要文件内容。以下为三份**全文**，分别保存为对应文件名。
 
-示例（`external-llm-acceptance.md` 全文）：
+`external-llm-acceptance.md` 全文：
 
 ```markdown
 # 外联提示词：验收标准改写
@@ -379,9 +394,45 @@ ___FILL___ 或 无
 把上述需求改写成 **可验证的验收标准** 列表（Given/When/Then 或检查项列表均可）。
 ```
 
-`external-llm-edge-cases.md` 的 **Task** 改为：列出边界情况、负面路径、权限相关场景（仍禁止代码）。
+`external-llm-edge-cases.md` 全文：
 
-`external-llm-wecom-reply.md` 的 **Task** 改为：基于脱敏摘要写一段专业简洁的企微同步回复（含完成项、风险、待确认）。
+```markdown
+# 外联提示词：边界与负面用例
+
+## Context（仅粘贴脱敏后的业务语义）
+
+（在此处粘贴：功能目的、主要成功路径、已知约束——不要贴代码或接口细节。）
+
+## Constraints
+
+- 不要索要或输出代码、SQL、配置、日志、栈追踪。
+- 不要编造内部字段或系统名词；不确定标注「待核实」。
+- 输出使用简体中文。
+
+## Task
+
+列出 **边界情况、负面路径、权限相关场景**（表格或条目列表）。每个条目一句话，可测、可观察。
+```
+
+`external-llm-wecom-reply.md` 全文：
+
+```markdown
+# 外联提示词：企微同步回执
+
+## Context（仅粘贴脱敏后的业务语义）
+
+（在此处粘贴：做了什么、未做什么、风险、需对方确认的点——不要贴代码、链接、内网地址。）
+
+## Constraints
+
+- 不要输出代码块；不要包含 URL、IP、仓库名、环境名。
+- 语气专业简洁；不确定标注「待核实」。
+- 输出使用简体中文。
+
+## Task
+
+写一段可直接发到企业微信的 **同步回复**（建议含：结论 1 段、要点列表、待确认问题、下一步）。
+```
 
 - [ ] **Step 2:** `git commit -m "feat(prompts): add external LLM prompt templates"`
 
@@ -411,7 +462,7 @@ alwaysApply: true
 
 1. 读取 `tasks/_current.txt` 解析任务目录；打开对应 `00-envelope.md`。
 2. 检查 `00-envelope.md` 中 `___FILL___` 是否仍留在 **必填段**（task_title、source_wecom、acceptance_one_liner、scope_in、scope_out、仓库表、sensitivity）。若有残留：先引导用户补齐，再改代码。
-3. 若 `.mdc` 无法可靠解析占位符，则 **口头强提醒** 用户运行信封顶部 30 秒自检，不要假装已自动验证。
+3. 若 `.mdc` 无法可靠解析占位符，则 **口头强提醒** 用户完成 `00-envelope.md` 文末 **「信封 30 秒自检」** 勾选，不要假装已自动验证。
 
 ## 外联 LLM
 
@@ -458,12 +509,15 @@ alwaysApply: true
 
 ---
 
-## Task 11: `scripts/sync-to-devflow.ps1`（可选但推荐）
+## Task 11: `packaging/devflow/README.md` + `scripts/sync-to-devflow.ps1`（可选但推荐）
 
 **Files:**
+- Create: `packaging/devflow/README.md`
 - Create: `scripts/sync-to-devflow.ps1`
 
-- [ ] **Step 1:** 实现**单向**同步：模板、提示词、策略、cursor 规则 → 目标 `devflow`。使用 `robocopy`（Windows 自带）。**不得**覆盖目标 `tasks/`。
+- [ ] **Step 1:** 新建 `packaging/devflow/README.md`，面向「只打开 `devflow` 文件夹」时的读者，包含：任务目录在 `tasks/`、`_current.txt` 格式、`.\scripts\sync-to-devflow.ps1` 从母版更新模板的方向说明（脚本实际在母版仓库；此处写**使用现场**的维护方式：定期在母版运行脚本指向本 `devflow` 根）、以及 `local-overrides/README.md` 分叉约定一句话。
+
+- [ ] **Step 2:** 实现**单向**同步脚本：模板、提示词、策略、cursor 规则 → 目标 `devflow`。使用 `robocopy`（Windows 自带）。**不得**对 `tasks/` 使用 MIR。将 `packaging/devflow/README.md` **Copy-Item** 到 `$DevflowRoot\README.md`（`-Force`），避免与 `templates/` 混步进子目录。
 
 ```powershell
 param(
@@ -490,12 +544,17 @@ foreach ($p in $pairs) {
   if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $src -> $dst (code $LASTEXITCODE)" }
 }
 
-Write-Host "Synced templates/prompts/policy/.cursor/rules -> $DevflowRoot (tasks/ untouched)"
+$siteReadme = Join-Path $here "packaging\devflow\README.md"
+if (Test-Path $siteReadme) {
+  Copy-Item $siteReadme (Join-Path $DevflowRoot "README.md") -Force
+}
+
+Write-Host "Synced templates/prompts/policy/.cursor/rules + README -> $DevflowRoot (tasks/ untouched)"
 ```
 
-- [ ] **Step 2:** 在 `README.md`（Task 12）中说明：首次需手动创建 `devflow/tasks/` 与 `_current.txt`。
+- [ ] **Step 3:** 在仓库根 `README.md`（Task 12）中说明：首次需手动创建 `devflow/tasks/` 与 `_current.txt`；同步命令示例：`.\scripts\sync-to-devflow.ps1 -DevflowRoot 'D:\path\to\shaanxi-main\devflow'`。
 
-- [ ] **Step 3:** `git commit -m "chore(scripts): add sync-to-devflow.ps1"`
+- [ ] **Step 4:** `git add packaging scripts` + `git commit -m "chore: devflow site readme + sync-to-devflow.ps1"`
 
 ---
 
