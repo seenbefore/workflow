@@ -101,6 +101,17 @@ devflow/
 ### 4.4 与「子仓单独打开 Cursor」的配合
 
 在 `usercenter/.cursor/rules/` 与 `fed-beijing-pc/.cursor/rules/` 各放极短 `devflow-pointer.mdc`：指向 `../devflow/tasks/_current.txt` 并声明任务文件不跟随本仓库分支。  
+若你经常**单独打开** `docs/` 子仓且其中也会改文件，采用同款指针规则（路径按相对 `docs/` 调整，例如 `../devflow/...`）。  
+
+### 4.5 母版 → 现场 `devflow/` 的同步策略（避免双实现）
+
+- **`templates/task/`、`prompts/`、`policy/`：** 以母版库（本 `workflow` 仓库）为 **唯一权威源**；更新时 **整目录复制或 rsync 式覆盖** 到 `shaanxi-main/devflow/` 对应路径（不向母版回写现场副本）。  
+- **`devflow/tasks/`：** 仅属于现场，**母版同步不得覆盖** 该目录。  
+- **不推荐** 对 `prompts/` / `policy/` 做「现场改一处、母版改一处」的长期分叉；若必须临时打补丁，用 `devflow/local-overrides/README.md` 记录差异，并计划合并回母版（实现计划里可约定节奏）。  
+
+### 4.6 若将来 `shaanxi-main` 根目录被 Git 化
+
+当前假设父目录无统一 `.git`。若未来根目录纳入版本库：在根 `.gitignore` 中 **忽略 `devflow/`**（或仅忽略 `devflow/tasks/`，而跟踪脱敏后的模板——以你公司政策为准），并在 `devflow/README.md` 写明，避免「个人任务资产被误提交」。  
 
 ---
 
@@ -110,6 +121,23 @@ devflow/
 
 1. **立案件：** `00-envelope.md`（多仓矩阵、企微出处、验收一句话、敏感标签）。  
 2. **改前收敛：** `10-impact.md`（模块/契约/数据权限/回归面/回滚思路）。  
+
+#### 5.1.1 `00-envelope.md` 最小必填字段（工程契约，与阶段 9 CLI 对齐）
+
+模板文件顶部用 **HTML 注释块**列出键名（机器可读、人可读）；正文中每个键对应一节或一行填空。**MVP 下「是否已齐」由 Cursor 规则按「这些占位符均已替换为非空」判定**；阶段 3 CLI 可对同一键名做非空校验。
+
+| 键名 | 含义 |
+|------|------|
+| `task_title` | 任务短标题（一行） |
+| `source_wecom` | 企微出处（群/人/消息要点/日期，不含敏感标识符） |
+| `acceptance_one_liner` | 验收一句话（可测） |
+| `scope_in` | 范围 In（最多 5 条） |
+| `scope_out` | 范围 Out（至少 1 条，可为「无」） |
+| `repos_branches` | 多仓矩阵：仓库名 + 当前分支名（涉及几个填几个） |
+| `sensitivity` | 敏感度：如 `public-internal` / `pii` / `finance` / `none` 等你自定义枚举 |
+
+可选但推荐：`due_date`、`requester_role`（脱敏描述）、`links_internal`（仅内网路径时写「见企微」而非 URL）。  
+
 3. **验证：** `30-verify.md`（分层勾选 + 证据：命令摘要、用例编号、截图位置等）。  
 4. **收尾：** `40-ship.md`（MR 要点、企微回执草稿、已知限制）。  
 
@@ -220,3 +248,4 @@ devflow/
 | 日期 | 说明 |
 |------|------|
 | 2026-03-28 | 初版：合并 brainstorming §1–§6 与用户确认的 devflow 工作区根方案。 |
+| 2026-03-28 | 修订：补充 4.5–4.6（母版同步、根目录 Git 化）；5.1.1 信封必填键名与门禁判定方式；4.4 docs 子仓指针。 |
