@@ -46,7 +46,7 @@ Set-Location "c:\Users\seen\.openclaw\workspace\projects\workflow"
 ## 母版 → 现场策略
 
 - **单向同步**：母版更新 → 运行 `sync-to-devflow.ps1`；不向母版回写现场副本。
-- **长期分叉**：在现场 `local-overrides/README.md` 记录（见设计 spec §4.5）。
+- **长期分叉**：在现场 `local-overrides/README.md` 记录（见设计 spec 第 4.5 节）。
 
 ## 文档
 

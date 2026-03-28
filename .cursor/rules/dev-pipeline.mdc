@@ -13,7 +13,7 @@ alwaysApply: true
 ## 修改业务代码前（usercenter / fed-beijing-pc / docs）
 
 1. 读取 `tasks/_current.txt` 解析任务目录；打开对应 `00-envelope.md`。
-2. 检查 `00-envelope.md` 中 `___FILL___` 是否仍留在 **必填段**（task_title、source_wecom、acceptance_one_liner、scope_in、scope_out、仓库表、sensitivity）。若有残留：先引导用户补齐，再改代码。
+2. 检查 `00-envelope.md` 中 `___FILL___` 是否仍留在 **必填段**（task_title、source_wecom、acceptance_one_liner、scope_in、scope_out、`## 仓库与分支` 表、与键 `repos_branches` 对应内容、sensitivity）。若有残留：先引导用户补齐，再改代码。
 3. 若 `.mdc` 无法可靠解析占位符，则 **口头强提醒** 用户完成 `00-envelope.md` 文末 **「信封 30 秒自检」** 勾选，不要假装已自动验证。
 
 ## 外联 LLM

@@ -20,4 +20,4 @@
 
 ## 与母版分叉
 
-若现场临时改过 `prompts/` 或 `policy/` 且未回到母版：在 `local-overrides/README.md` 记录差异与合并计划（见母版 spec §4.5）。
+若现场临时改过 `prompts/` 或 `policy/` 且未回到母版：在 `local-overrides/README.md` 记录差异与合并计划（见母版设计 spec 第 4.5 节）。
